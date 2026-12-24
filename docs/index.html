@@ -10,7 +10,7 @@
     <meta name="color-scheme" content="light dark" />
     <title>Iwan Lebron (@iwanlebron)</title>
     <link rel="icon" type="image/png" href="./favicon.png?v=3" />
-    <link rel="stylesheet" href="./home.css?v=4" />
+    <link rel="stylesheet" href="./home.css?v=5" />
   </head>
   <body>
     <header class="site-nav">
@@ -206,6 +206,104 @@
               />
             </a>
           </article>
+
+          <article class="product-card product-card-spaced">
+            <div class="product-info">
+              <div class="product-top">
+                <div class="product-glyph" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18" />
+                    <path d="m7 14 4-4 4 3 5-6" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="product-name-row">
+                    <h3>Watchlist Dashboard</h3>
+                    <span class="pill pill-go mono">PWA</span>
+                    <span class="pill mono">Live</span>
+                  </div>
+                  <p class="product-tagline" data-i18n="wd.tagline">
+                    市场情绪、美联储周期与多市场成交额研究看板
+                  </p>
+                </div>
+              </div>
+
+              <p class="product-desc" data-i18n="wd.desc">
+                面向移动与桌面端的投资研究 PWA：集成美股/加密恐慌贪婪指数、纽约联储利率与加降息周期追踪、A股/港股/美股/加密四大市场成交额历史、12 项宏观指标速查，以及 CRCL / GOOGL / 0700.HK 公开数据看板。
+              </p>
+
+              <div class="tag-row mono">
+                <span>TypeScript</span>
+                <span>React</span>
+                <span>Vercel</span>
+                <span>SWR</span>
+                <span>Light / Dark</span>
+              </div>
+
+              <div class="actions">
+                <a
+                  class="btn btn-primary"
+                  href="https://watchlist-dashboard-sigma.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-i18n="wd.demo"
+                >
+                  打开在线预览
+                </a>
+                <a
+                  class="btn btn-secondary"
+                  href="https://github.com/iwanlebron/watchlist-dashboard"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub ↗
+                </a>
+              </div>
+            </div>
+
+            <a
+              class="wd-preview"
+              href="https://watchlist-dashboard-sigma.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Watchlist Dashboard live preview"
+            >
+              <div class="wd-mock-top mono">
+                <span>Overview Hub</span>
+                <span class="wd-live-dot">● LIVE</span>
+              </div>
+              <div class="wd-mock-grid">
+                <div class="wd-mock-tile">
+                  <span data-i18n="wd.m1">恐慌贪婪指数</span>
+                  <strong class="mono">US · Crypto</strong>
+                </div>
+                <div class="wd-mock-tile">
+                  <span data-i18n="wd.m2">美联储利率周期</span>
+                  <strong class="mono">EFFR · SOFR</strong>
+                </div>
+                <div class="wd-mock-tile">
+                  <span data-i18n="wd.m3">四大市场成交额</span>
+                  <strong class="mono">CN · HK · US · CR</strong>
+                </div>
+                <div class="wd-mock-tile">
+                  <span data-i18n="wd.m4">重点观察标的</span>
+                  <strong class="mono">CRCL · GOOGL · 0700</strong>
+                </div>
+              </div>
+              <div class="wd-mock-bars" aria-hidden="true">
+                <i style="height: 36%"></i>
+                <i style="height: 52%"></i>
+                <i style="height: 44%"></i>
+                <i style="height: 68%"></i>
+                <i style="height: 58%"></i>
+                <i style="height: 82%"></i>
+                <i style="height: 64%"></i>
+                <i style="height: 76%"></i>
+                <i style="height: 92%"></i>
+                <i style="height: 71%"></i>
+              </div>
+            </a>
+          </article>
         </div>
       </section>
 
@@ -293,6 +391,6 @@
       </div>
     </footer>
 
-    <script src="./home.js?v=4"></script>
+    <script src="./home.js?v=5"></script>
   </body>
 </html>

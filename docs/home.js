@@ -15,6 +15,14 @@
         "适用于 Apple Silicon 和 Intel Mac：顶部菜单栏实时展示网速、CPU、内存、GPU 和温度；主窗口内置硬件曲线、进程监控、并发磁盘分析（支持多根目录缓存复用与安全移入废纸篓）、网络测速，以及 Homebrew、Docker 与 Codex / Antigravity 用量面板。",
       "mmp.site": "打开产品官网",
       "mmp.download": "下载 DMG",
+      "wd.tagline": "市场情绪、美联储周期与多市场成交额研究看板",
+      "wd.desc":
+        "面向移动与桌面端的投资研究 PWA：集成美股/加密恐慌贪婪指数、纽约联储利率与加降息周期追踪、A股/港股/美股/加密四大市场成交额历史、12 项宏观指标速查，以及 CRCL / GOOGL / 0700.HK 公开数据看板。",
+      "wd.demo": "打开在线预览",
+      "wd.m1": "恐慌贪婪指数",
+      "wd.m2": "美联储利率周期",
+      "wd.m3": "四大市场成交额",
+      "wd.m4": "重点观察标的",
       "projects.title": "开源项目",
       "projects.sub": "来自 GitHub 的公开仓库，以 Go 音视频、协议与基础设施为主。",
       "filter.all": "全部",
@@ -41,6 +49,14 @@
         "For Apple Silicon and Intel Macs: live menu bar network, CPU, memory, GPU, and temperature readouts. Open the main window for hardware charts, process monitoring, parallel disk analysis with cache reuse, speed tests, Homebrew, Docker, and Codex / Antigravity quota tracking.",
       "mmp.site": "Product Website",
       "mmp.download": "Download DMG",
+      "wd.tagline": "Market sentiment, Fed cycle & multi-market turnover PWA",
+      "wd.desc":
+        "A mobile-first investment research PWA combining US/Crypto Fear & Greed indices, NY Fed policy cycle tracking, CN/HK/US/Crypto turnover history, a 12-indicator macro guide, and public research dashboards for CRCL, GOOGL, and 0700.HK.",
+      "wd.demo": "Open Live Demo",
+      "wd.m1": "Sentiment Index",
+      "wd.m2": "Fed Rate Cycle",
+      "wd.m3": "Market Turnover",
+      "wd.m4": "Core Watchlist",
       "projects.title": "Open Source",
       "projects.sub": "Public repositories on GitHub, primarily Go media, protocols, and infrastructure.",
       "filter.all": "All",
@@ -55,20 +71,6 @@
   };
 
   const REPOS = [
-    {
-      name: "watchlist-dashboard",
-      cat: "tools",
-      lang: "TypeScript",
-      stars: 1,
-      url: "https://github.com/iwanlebron/watchlist-dashboard",
-      homepage: "https://watchlist-dashboard-sigma.vercel.app",
-      desc: {
-        "zh-CN":
-          "投资研究看板 PWA：聚合市场情绪、美联储利率周期、A股/港股/美股/加密成交额历史与宏观指标速查（CRCL / GOOGL / 0700.HK）。",
-        en:
-          "Investment research PWA dashboard with market sentiment, Fed rate cycle, 4-market turnover history, and macro indicators (CRCL / GOOGL / 0700.HK).",
-      },
-    },
     {
       name: "mjpeg-go",
       cat: "media",
