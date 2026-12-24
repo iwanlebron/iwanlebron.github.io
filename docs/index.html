@@ -10,7 +10,7 @@
     <meta name="color-scheme" content="light dark" />
     <title>Iwan Lebron (@iwanlebron)</title>
     <link rel="icon" type="image/png" href="./favicon.png?v=3" />
-    <link rel="stylesheet" href="./home.css?v=5" />
+    <link rel="stylesheet" href="./home.css?v=7" />
   </head>
   <body>
     <header class="site-nav">
@@ -22,7 +22,9 @@
 
         <nav class="nav-links" aria-label="Primary">
           <a href="#products" data-i18n="nav.products">产品</a>
+          <a href="#focus" data-i18n="nav.focus">方向</a>
           <a href="#projects" data-i18n="nav.projects">开源项目</a>
+          <a href="#timeline" data-i18n="nav.timeline">足迹</a>
           <a href="#stack" data-i18n="nav.stack">技术栈</a>
         </nav>
 
@@ -119,16 +121,37 @@
     Role     <span class="ty">string</span>
     Primary  []<span class="ty">string</span>
     Focus    []<span class="ty">string</span>
-    Product  <span class="ty">string</span>
+    Products []<span class="ty">string</span>
 }
 
 <span class="kw">var</span> me = <span class="ty">Developer</span>{
-    Handle:  <span class="str">"@iwanlebron"</span>,
-    Role:    <span class="str">"gopher"</span>,
-    Primary: []<span class="ty">string</span>{<span class="str">"Go"</span>, <span class="str">"Rust"</span>, <span class="str">"Java"</span>, <span class="str">"PHP"</span>},
-    Focus:   []<span class="ty">string</span>{<span class="str">"systems"</span>, <span class="str">"media"</span>, <span class="str">"tools"</span>},
-    Product: <span class="str">"MyMacPulse"</span>,
+    Handle:   <span class="str">"@iwanlebron"</span>,
+    Role:     <span class="str">"gopher"</span>,
+    Primary:  []<span class="ty">string</span>{<span class="str">"Go"</span>, <span class="str">"Rust"</span>, <span class="str">"TypeScript"</span>},
+    Focus:    []<span class="ty">string</span>{<span class="str">"systems"</span>, <span class="str">"media"</span>, <span class="str">"tools"</span>},
+    Products: []<span class="ty">string</span>{<span class="str">"MyMacPulse"</span>, <span class="str">"Watchlist"</span>},
 }</code></pre>
+          </div>
+        </div>
+
+        <div class="container">
+          <div class="stats-strip">
+            <div class="stat-item">
+              <strong class="mono" id="statRepos">14</strong>
+              <span data-i18n="stat.repos">公开仓库</span>
+            </div>
+            <div class="stat-item">
+              <strong class="mono">2</strong>
+              <span data-i18n="stat.products">开源产品</span>
+            </div>
+            <div class="stat-item">
+              <strong class="mono" id="statFollowers">18</strong>
+              <span data-i18n="stat.followers">GitHub Followers</span>
+            </div>
+            <div class="stat-item">
+              <strong class="mono">Go · Rust · TS</strong>
+              <span data-i18n="stat.stack">主力语言</span>
+            </div>
           </div>
         </div>
       </section>
@@ -312,6 +335,44 @@
         </div>
       </section>
 
+      <section class="section section-border" id="focus">
+        <div class="container">
+          <div class="section-head">
+            <h2 class="section-title">
+              <span class="mono prefix">//</span>
+              <span data-i18n="focus.title">关注方向</span>
+            </h2>
+            <p class="section-sub" data-i18n="focus.sub">
+              长期投入的三个技术与产品主线。
+            </p>
+          </div>
+
+          <div class="focus-grid">
+            <article class="focus-card">
+              <span class="focus-index mono">01</span>
+              <h3 data-i18n="fc1.title">音视频与底层系统</h3>
+              <p data-i18n="fc1.desc">
+                使用 Go 与 Linux 编写编解码绑定、文件监听、工业协议（Modbus）及分布式调度等基础设施库。
+              </p>
+            </article>
+            <article class="focus-card">
+              <span class="focus-index mono">02</span>
+              <h3 data-i18n="fc2.title">原生感桌面工具</h3>
+              <p data-i18n="fc2.desc">
+                以 Tauri 2 + Rust + React 构建低开销 macOS 工具，关注硬件采集、磁盘分析与开发效率体验。
+              </p>
+            </article>
+            <article class="focus-card">
+              <span class="focus-index mono">03</span>
+              <h3 data-i18n="fc3.title">数据看板与 PWA</h3>
+              <p data-i18n="fc3.desc">
+                利用 TypeScript 与 Serverless 架构打造轻量、自动归档、移动端友好的公开研究看板。
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section class="section section-border" id="projects">
         <div class="container">
           <div class="section-head head-row">
@@ -334,6 +395,51 @@
           </div>
 
           <div class="repo-grid" id="repoGrid"></div>
+        </div>
+      </section>
+
+      <section class="section section-border" id="timeline">
+        <div class="container">
+          <div class="section-head">
+            <h2 class="section-title">
+              <span class="mono prefix">//</span>
+              <span data-i18n="timeline.title">开源足迹</span>
+            </h2>
+            <p class="section-sub" data-i18n="timeline.sub">
+              按 GitHub 仓库最近活跃时间整理。
+            </p>
+          </div>
+
+          <div class="timeline-list">
+            <div class="timeline-item">
+              <span class="timeline-year mono">2026.12</span>
+              <div class="timeline-body">
+                <strong data-i18n="tl1.title">MyMacPulse &amp; Watchlist Dashboard</strong>
+                <p data-i18n="tl1.desc">发布 macOS 菜单栏工具与投资研究看板 PWA，搭建个人主页与双产品官网。</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-year mono">2026.03–09</span>
+              <div class="timeline-body">
+                <strong data-i18n="tl2.title">dcron · modbus</strong>
+                <p data-i18n="tl2.desc">持续维护 Go 分布式定时任务调度与 Modbus 工业通信协议实现。</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-year mono">2025</span>
+              <div class="timeline-body">
+                <strong data-i18n="tl3.title">ffmpeg-go</strong>
+                <p data-i18n="tl3.desc">迭代 FFmpeg 的 Go 语言绑定库，完善音视频处理调用能力。</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-year mono">2023–2024</span>
+              <div class="timeline-body">
+                <strong data-i18n="tl4.title">mjpeg-go · pq · watcher · mp4-go · gmsm</strong>
+                <p data-i18n="tl4.desc">积累音视频编解码、数据库驱动、文件监听与国密算法等 Go 基础库。</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -382,6 +488,42 @@
           </div>
         </div>
       </section>
+      <section class="section section-border" id="contact">
+        <div class="container">
+          <div class="contact-card">
+            <div>
+              <h2 class="section-title">
+                <span class="mono prefix">//</span>
+                <span data-i18n="contact.title">联系与交流</span>
+              </h2>
+              <p class="section-sub" data-i18n="contact.sub">
+                欢迎交流 Go、音视频、Rust/Tauri 桌面工具或开源合作。
+              </p>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="copyEmailBtn" data-i18n="contact.copy">
+                复制邮箱
+              </button>
+              <a
+                class="btn btn-secondary"
+                href="https://x.com/iwanlebron"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                X @iwanlebron
+              </a>
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/iwanlebron"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -396,6 +538,6 @@
       </div>
     </footer>
 
-    <script src="./home.js?v=6"></script>
+    <script src="./home.js?v=7"></script>
   </body>
 </html>

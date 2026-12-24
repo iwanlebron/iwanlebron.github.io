@@ -3,8 +3,36 @@
     "zh-CN": {
       title: "Iwan Lebron (@iwanlebron) — Gopher & Builder",
       "nav.products": "产品",
+      "nav.focus": "方向",
       "nav.projects": "开源项目",
+      "nav.timeline": "足迹",
       "nav.stack": "技术栈",
+      "stat.repos": "公开仓库",
+      "stat.products": "开源产品",
+      "stat.followers": "GitHub Followers",
+      "stat.stack": "主力语言",
+      "focus.title": "关注方向",
+      "focus.sub": "长期投入的三个技术与产品主线。",
+      "fc1.title": "音视频与底层系统",
+      "fc1.desc": "使用 Go 与 Linux 编写编解码绑定、文件监听、工业协议（Modbus）及分布式调度等基础设施库。",
+      "fc2.title": "原生感桌面工具",
+      "fc2.desc": "以 Tauri 2 + Rust + React 构建低开销 macOS 工具，关注硬件采集、磁盘分析与开发效率体验。",
+      "fc3.title": "数据看板与 PWA",
+      "fc3.desc": "利用 TypeScript 与 Serverless 架构打造轻量、自动归档、移动端友好的公开研究看板。",
+      "timeline.title": "开源足迹",
+      "timeline.sub": "按 GitHub 仓库最近活跃时间整理。",
+      "tl1.title": "MyMacPulse & Watchlist Dashboard",
+      "tl1.desc": "发布 macOS 菜单栏工具与投资研究看板 PWA，搭建个人主页与双产品官网。",
+      "tl2.title": "dcron · modbus",
+      "tl2.desc": "持续维护 Go 分布式定时任务调度与 Modbus 工业通信协议实现。",
+      "tl3.title": "ffmpeg-go",
+      "tl3.desc": "迭代 FFmpeg 的 Go 语言绑定库，完善音视频处理调用能力。",
+      "tl4.title": "mjpeg-go · pq · watcher · mp4-go · gmsm",
+      "tl4.desc": "积累音视频编解码、数据库驱动、文件监听与国密算法等 Go 基础库。",
+      "contact.title": "联系与交流",
+      "contact.sub": "欢迎交流 Go、音视频、Rust/Tauri 桌面工具或开源合作。",
+      "contact.copy": "复制邮箱",
+      "contact.copied": "已复制 Gmail",
       "hero.intro":
         "一名专注后端、音视频与系统工具的 Gopher。平时写 Go、折腾 Linux 与 FFmpeg，也用 Tauri + Rust 做顺手的 macOS 小工具。",
       "hero.ctaProducts": "查看我的产品",
@@ -38,8 +66,36 @@
     en: {
       title: "Iwan Lebron (@iwanlebron) — Gopher & Builder",
       "nav.products": "Products",
+      "nav.focus": "Focus",
       "nav.projects": "Open Source",
+      "nav.timeline": "Timeline",
       "nav.stack": "Stack",
+      "stat.repos": "Public Repos",
+      "stat.products": "Products",
+      "stat.followers": "GitHub Followers",
+      "stat.stack": "Core Stack",
+      "focus.title": "Focus Areas",
+      "focus.sub": "Three engineering tracks I keep building around.",
+      "fc1.title": "Media & Systems",
+      "fc1.desc": "Building Go and Linux libraries for FFmpeg bindings, file watching, industrial protocols (Modbus), and distributed scheduling.",
+      "fc2.title": "Native-Feel Desktop Tools",
+      "fc2.desc": "Shipping lightweight macOS apps with Tauri 2, Rust, and React—focused on telemetry, disk analysis, and developer workflows.",
+      "fc3.title": "Data Dashboards & PWA",
+      "fc3.desc": "Designing mobile-first TypeScript & Serverless research dashboards with automated archiving and clean UX.",
+      "timeline.title": "Timeline",
+      "timeline.sub": "Selected open-source activity from GitHub.",
+      "tl1.title": "MyMacPulse & Watchlist Dashboard",
+      "tl1.desc": "Launched the macOS menu bar toolkit and investment research PWA with dedicated product sites.",
+      "tl2.title": "dcron · modbus",
+      "tl2.desc": "Continued maintenance on distributed cron scheduling and Modbus protocol in Go.",
+      "tl3.title": "ffmpeg-go",
+      "tl3.desc": "Iterated on Go bindings for FFmpeg media pipelines.",
+      "tl4.title": "mjpeg-go · pq · watcher · mp4-go · gmsm",
+      "tl4.desc": "Built foundational Go libraries for codecs, database drivers, file watching, and cryptography.",
+      "contact.title": "Get in Touch",
+      "contact.sub": "Open to chatting about Go, media engineering, Tauri/Rust tools, or open source.",
+      "contact.copy": "Copy Email",
+      "contact.copied": "Email Copied",
       "hero.intro":
         "Gopher focused on backend systems, media pipelines, and developer tooling. Mostly writing Go with Linux and FFmpeg—and building native-feeling macOS tools with Tauri and Rust.",
       "hero.ctaProducts": "View Products",
@@ -254,6 +310,38 @@
       renderRepos();
     });
   });
+
+  // Silently refresh GitHub public profile stats
+  fetch("https://api.github.com/users/iwanlebron")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((user) => {
+      if (!user) return;
+      const reposEl = document.getElementById("statRepos");
+      const followersEl = document.getElementById("statFollowers");
+      if (reposEl && typeof user.public_repos === "number") {
+        reposEl.textContent = String(user.public_repos);
+      }
+      if (followersEl && typeof user.followers === "number") {
+        followersEl.textContent = String(user.followers);
+      }
+    })
+    .catch(() => {});
+
+  // Copy email button
+  const copyEmailBtn = document.getElementById("copyEmailBtn");
+  if (copyEmailBtn) {
+    copyEmailBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("iwanlebron@gmail.com");
+        copyEmailBtn.textContent = I18N[currentLang]["contact.copied"];
+        window.setTimeout(() => {
+          copyEmailBtn.textContent = I18N[currentLang]["contact.copy"];
+        }, 1800);
+      } catch {
+        window.location.href = "mailto:iwanlebron@gmail.com";
+      }
+    });
+  }
 
   // Update MyMacPulse version badge & direct DMG link
   fetch("https://api.github.com/repos/iwanlebron/my-mac-pulse/releases/latest")
