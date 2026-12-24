@@ -4,6 +4,7 @@
       title: "MyMacPulse — macOS 菜单栏监控与开发工具管理",
       description:
         "MyMacPulse — 适用于 Apple Silicon 和 Intel Mac 的开源菜单栏监控、磁盘分析与开发工具管理应用。",
+      "nav.home": "← 主页",
       "nav.features": "功能特性",
       "nav.screenshots": "界面预览",
       "nav.install": "安装与构建",
@@ -85,6 +86,7 @@
       title: "MyMacPulse — macOS Menu Bar Monitor & Developer Toolkit",
       description:
         "MyMacPulse — Open-source menu bar hardware monitor, disk analyzer, and developer toolkit for Apple Silicon and Intel Macs.",
+      "nav.home": "← Home",
       "nav.features": "Features",
       "nav.screenshots": "Screenshots",
       "nav.install": "Install",
@@ -195,7 +197,7 @@
   }
 
   function shotPath(lang, shot) {
-    return `./assets/screenshots/${lang}/${shot}.png`;
+    return `../assets/screenshots/${lang}/${shot}.png`;
   }
 
   function applyLang(lang) {

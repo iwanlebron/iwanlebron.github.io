@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="MyMacPulse — 适用于 Apple Silicon 和 Intel Mac 的开源菜单栏监控、磁盘分析与开发工具管理应用。"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="MyMacPulse — macOS 菜单栏监控与开发工具管理" />
+    <meta
+      property="og:description"
+      content="实时监控 CPU/GPU/内存/温度/网速，内置进程监控、磁盘分析、网络测速、Homebrew、Docker 与 AI 用量面板。"
+    />
+    <meta
+      property="og:image"
+      content="https://iwanlebron.github.io/assets/screenshots/zh-CN/hardware.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>MyMacPulse — macOS 菜单栏监控与开发工具管理</title>
+    <link rel="icon" type="image/png" href="../favicon.png?v=2" />
+    <link rel="stylesheet" href="./styles.css?v=2" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container nav-inner">
+        <a class="brand" href="#top" aria-label="MyMacPulse">
+          <img src="../assets/icon.png" alt="MyMacPulse icon" width="28" height="28" />
+          <span class="brand-name">MyMacPulse</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#features" data-i18n="nav.features">功能特性</a>
+          <a href="#screenshots" data-i18n="nav.screenshots">界面预览</a>
+          <a href="#install" data-i18n="nav.install">安装与构建</a>
+          <a href="#notes" data-i18n="nav.notes">安全与说明</a>
+        </nav>
+
+        <div class="nav-actions">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn" data-lang="zh-CN">中文</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+          <a
+            class="btn btn-ghost btn-sm hide-mobile"
+            href="../"
+            data-i18n="nav.home"
+          >
+            ← 主页
+          </a>
+          <a
+            class="btn btn-ghost btn-sm hide-mobile"
+            href="https://github.com/iwanlebron/my-mac-pulse"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <a
+            class="btn btn-primary btn-sm"
+            id="navDownloadBtn"
+            href="https://github.com/iwanlebron/my-mac-pulse/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="nav.download"
+          >
+            下载
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="container">
+          <div class="hero-content">
+            <div class="hero-badge">
+              <span class="badge-dot" aria-hidden="true"></span>
+              <span data-i18n="hero.badge">macOS · Universal 2 · MIT 开源</span>
+              <span class="badge-version" id="versionBadge">v1.0.18</span>
+            </div>
+
+            <h1 class="hero-title" data-i18n="hero.title">
+              轻量原生感<br />Mac 监控与开发工具箱
+            </h1>
+            <p class="hero-subtitle" data-i18n="hero.subtitle">
+              把实时网速、CPU、内存、GPU 和温度放进顶部菜单栏；打开主窗口即可查看硬件曲线、监控进程、分析磁盘空间、测试网速，并管理 Homebrew、Docker 与 AI 配额用量。
+            </p>
+
+            <div class="hero-cta">
+              <a
+                class="btn btn-primary btn-lg"
+                id="heroDownloadBtn"
+                href="https://github.com/iwanlebron/my-mac-pulse/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span data-i18n="hero.download">下载 Universal DMG</span>
+              </a>
+              <a
+                class="btn btn-secondary btn-lg"
+                href="https://github.com/iwanlebron/my-mac-pulse"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                  <path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.17 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.87.12 3.17.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.82.58A12 12 0 0 0 12 .5z" />
+                </svg>
+                <span data-i18n="hero.github">查看 GitHub 源码</span>
+              </a>
+            </div>
+            <p class="hero-meta" data-i18n="hero.meta">
+              支持 Apple Silicon &amp; Intel Mac · Tauri 2 + Rust + React 19 · 自动中英文切换
+            </p>
+          </div>
+
+          <div class="hero-showcase" aria-label="Application preview">
+            <button type="button" class="showcase-main" data-preview="hardware">
+              <img
+                id="heroHardwareImg"
+                src="../assets/screenshots/zh-CN/hardware.png"
+                alt="MyMacPulse 硬件概览界面"
+              />
+            </button>
+            <button type="button" class="showcase-popover" data-preview="menu-bar">
+              <img
+                id="heroPopoverImg"
+                src="../assets/screenshots/zh-CN/menu-bar.png"
+                alt="MyMacPulse 顶部菜单栏面板"
+              />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="highlights">
+        <div class="container">
+          <div class="highlight-grid">
+            <div class="highlight-item">
+              <span class="highlight-value">Tauri 2 + Rust</span>
+              <span class="highlight-label" data-i18n="hl.stack">低开销桌面架构</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-value">Universal 2</span>
+              <span class="highlight-label" data-i18n="hl.arch">兼容 arm64 / x86_64</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-value" data-i18n="hl.powerVal">按需采样</span>
+              <span class="highlight-label" data-i18n="hl.power">仅图标隐藏窗口时暂停采集</span>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-value">ZH / EN</span>
+              <span class="highlight-label" data-i18n="hl.lang">跟随系统并支持随时切换</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-eyebrow" data-i18n="features.eyebrow">核心功能</p>
+            <h2 class="section-title" data-i18n="features.title">开发者常用能力，一窗直达</h2>
+            <p class="section-desc" data-i18n="features.desc">
+              无需在多个监控与命令行工具之间反复切换，所有核心指标与操作都保留清晰的透明边界。
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <div class="feature-icon icon-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+              </div>
+              <h3 data-i18n="f.hw.title">硬件概览与磁盘测速</h3>
+              <p data-i18n="f.hw.desc">
+                查看 CPU 各核心负载、GPU 占用、内存压力、磁盘空间与实时 I/O，以及机型支持的温度、风扇、电池健康和功耗；内置顺序读写磁盘测速。
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon icon-red" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="6" x2="21" y2="6" />
+                  <line x1="8" y1="12" x2="21" y2="12" />
+                  <line x1="8" y1="18" x2="21" y2="18" />
+                  <line x1="3" y1="6" x2="3.01" y2="6" />
+                  <line x1="3" y1="12" x2="3.01" y2="12" />
+                  <line x1="3" y1="18" x2="3.01" y2="18" />
+                </svg>
+              </div>
+              <h3 data-i18n="f.proc.title">进程监控</h3>
+              <p data-i18n="f.proc.desc">
+                支持「按应用聚合」与「按进程」双视图，按 CPU、内存、磁盘 I/O 或网络排序，筛选搜索并对非受保护进程执行 SIGTERM / SIGKILL。
+              </p>
+            </article>
+
+            <article class="feature-card feature-card-highlight">
+              <div class="feature-icon icon-teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="22" y1="12" x2="2" y2="12" />
+                  <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+                  <line x1="6" y1="16" x2="6.01" y2="16" />
+                  <line x1="10" y1="16" x2="10.01" y2="16" />
+                </svg>
+              </div>
+              <div class="feature-head-row">
+                <h3 data-i18n="f.disk.title">磁盘分析</h3>
+                <span class="new-pill" data-i18n="f.new">新功能</span>
+              </div>
+              <p data-i18n="f.disk.desc">
+                Rust 并发扫描与多根目录缓存复用，支持横向占比条、面包屑钻取、开发者目录标签（node_modules / target / DerivedData）与安全移入废纸篓。
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon icon-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m12 14 4-4" />
+                  <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+                </svg>
+              </div>
+              <h3 data-i18n="f.net.title">网络监控与测速</h3>
+              <p data-i18n="f.net.desc">
+                展示当前网卡的实时上下行流量曲线，并调用 macOS 内置 networkQuality 测量带宽、空闲延迟与响应能力（RPM），保留最近 5 次结果。
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon icon-orange" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m7.5 4.27 9 5.15" />
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                  <path d="m3.3 7 8.7 5 8.7-5" />
+                  <path d="M12 22V12" />
+                </svg>
+              </div>
+              <h3 data-i18n="f.brew.title">Homebrew 管理</h3>
+              <p data-i18n="f.brew.desc">
+                搜索和安装 Formula / Cask，查看和升级过期软件，锁定版本、清理缓存、启停后台服务并实时查看命令输出。
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon icon-purple" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="12" rx="2" />
+                  <path d="M8 20h8" />
+                  <path d="M12 16v4" />
+                </svg>
+              </div>
+              <h3 data-i18n="f.docker.title">Docker 与 AI 用量</h3>
+              <p data-i18n="f.docker.desc">
+                启停 OrbStack / Docker Desktop、容器与 Compose 项目，管理日志、终端、镜像与数据卷；同时查看 Codex 与 Antigravity 的实时配额及 Token 用量排行。
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="screenshots">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-eyebrow" data-i18n="shots.eyebrow">界面预览</p>
+            <h2 class="section-title" data-i18n="shots.title">贴近 macOS 原生质感</h2>
+            <p class="section-desc" data-i18n="shots.desc">
+              自动适配亮色与暗色外观；切换右上角语言按钮，截图会同步切换对应语言版本。点击图片可放大查看。
+            </p>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Screenshots">
+            <button type="button" class="tab active" role="tab" aria-selected="true" data-shot="hardware" data-i18n="shot.hardware">硬件概览</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-shot="menu-bar" data-i18n="shot.menubar">菜单栏面板</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-shot="network" data-i18n="shot.network">网络测速</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-shot="homebrew" data-i18n="shot.homebrew">Homebrew</button>
+          </div>
+
+          <div class="shot-stage">
+            <button type="button" class="shot-frame" id="shotTrigger" aria-label="Zoom screenshot">
+              <img
+                id="activeShotImg"
+                src="../assets/screenshots/zh-CN/hardware.png"
+                alt="MyMacPulse 硬件概览界面"
+              />
+            </button>
+            <p class="shot-caption" id="shotCaption" data-i18n="shot.cap.hardware">
+              CPU 各核心负载、GPU 占用、内存压力与磁盘实时 I/O 曲线一览。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="install">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-eyebrow" data-i18n="install.eyebrow">安装与构建</p>
+            <h2 class="section-title" data-i18n="install.title">开箱即用，也可从源码编译</h2>
+          </div>
+
+          <div class="install-grid">
+            <article class="install-card">
+              <h3 data-i18n="install.dmg.title">方式一：下载 Universal 2 安装包</h3>
+              <p data-i18n="install.dmg.desc">
+                从 GitHub Releases 下载同一个 DMG，即可在 Apple Silicon 与 Intel Mac 上运行。已安装 v1.0.5 及以上版本可直接在应用「设置 → 检查更新」内升级。
+              </p>
+              <a
+                class="btn btn-primary"
+                href="https://github.com/iwanlebron/my-mac-pulse/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="install.dmg.btn"
+              >
+                前往 Releases 下载
+              </a>
+              <p class="install-tip" data-i18n="install.dmg.tip">
+                提示：当前版本采用本地临时签名（ad hoc），未经 Apple 公证。首次打开若被 macOS 阻止，请在「系统设置 → 隐私与安全性」中允许，或使用 SHA256SUMS.txt 核对完整性。
+              </p>
+            </article>
+
+            <article class="install-card">
+              <div class="code-card-head">
+                <h3 data-i18n="install.src.title">方式二：从源码运行</h3>
+                <button type="button" class="btn btn-secondary btn-sm" id="copyCmdBtn" data-i18n="install.copy">
+                  复制命令
+                </button>
+              </div>
+              <p data-i18n="install.src.desc">
+                需要准备好 Xcode Command Line Tools、Rust 稳定版（含 Cargo）和 Bun。
+              </p>
+              <pre class="code-block"><code id="installCmd">git clone https://github.com/iwanlebron/my-mac-pulse.git
+cd my-mac-pulse
+bun install --frozen-lockfile
+bun run tauri dev</code></pre>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="notes">
+        <div class="container">
+          <div class="section-head">
+            <p class="section-eyebrow" data-i18n="notes.eyebrow">安全与说明</p>
+            <h2 class="section-title" data-i18n="notes.title">本地优先，操作克制透明</h2>
+          </div>
+
+          <div class="notes-grid">
+            <article class="note-item">
+              <h3 data-i18n="n1.title">测速按需触发</h3>
+              <p data-i18n="n1.desc">
+                网络测速仅在点击按钮时产生流量；磁盘测速在系统临时目录写入并读取（上限 1 GB），结束后自动删除。
+              </p>
+            </article>
+            <article class="note-item">
+              <h3 data-i18n="n2.title">磁盘分析安全边界</h3>
+              <p data-i18n="n2.desc">
+                不跟随符号链接、不跨磁盘挂载点，受保护系统路径与主目录根路径禁止删除；清理动作仅移入废纸篓，可随时恢复。
+              </p>
+            </article>
+            <article class="note-item">
+              <h3 data-i18n="n3.title">AI 数据纯本地读取</h3>
+              <p data-i18n="n3.desc">
+                通过本机已登录的 codex 和 agy 查询实时配额，历史 Token 统计以只读方式读取本地会话日志。
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src="../assets/icon.png" alt="" width="22" height="22" />
+          <span>MyMacPulse</span>
+          <span class="footer-sep">·</span>
+          <span data-i18n="footer.license">MIT License · 开源免费</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/iwanlebron/my-mac-pulse" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/iwanlebron/my-mac-pulse/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+          <a href="https://github.com/iwanlebron/my-mac-pulse/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot preview">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close">×</button>
+      <img id="lightboxImg" src="" alt="" />
+    </div>
+
+    <script src="./app.js?v=2"></script>
+  </body>
+</html>
