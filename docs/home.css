@@ -554,6 +554,11 @@ a {
 .dot-go { background: var(--go-dot); }
 .dot-ts { background: var(--ts-dot); }
 
+.repo-live {
+  margin-left: auto;
+  color: var(--accent);
+}
+
 /* Stack */
 .stack-grid {
   display: grid;

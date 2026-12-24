@@ -56,6 +56,20 @@
 
   const REPOS = [
     {
+      name: "watchlist-dashboard",
+      cat: "tools",
+      lang: "TypeScript",
+      stars: 1,
+      url: "https://github.com/iwanlebron/watchlist-dashboard",
+      homepage: "https://watchlist-dashboard-sigma.vercel.app",
+      desc: {
+        "zh-CN":
+          "投资研究看板 PWA：聚合市场情绪、美联储利率周期、A股/港股/美股/加密成交额历史与宏观指标速查（CRCL / GOOGL / 0700.HK）。",
+        en:
+          "Investment research PWA dashboard with market sentiment, Fed rate cycle, 4-market turnover history, and macro indicators (CRCL / GOOGL / 0700.HK).",
+      },
+    },
+    {
       name: "mjpeg-go",
       cat: "media",
       lang: "Go",
@@ -188,6 +202,7 @@
         <div class="repo-meta mono">
           <span><i class="lang-dot ${repo.lang === "Go" ? "dot-go" : "dot-ts"}"></i>${repo.lang}</span>
           ${repo.stars > 0 ? `<span>★ ${repo.stars}</span>` : ""}
+          ${repo.homepage ? `<span class="repo-live">${currentLang === "en" ? "Live Demo" : "在线预览"}</span>` : ""}
         </div>
       </a>`
       )
