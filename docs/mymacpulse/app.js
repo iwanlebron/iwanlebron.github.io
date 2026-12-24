@@ -33,7 +33,7 @@
       "f.proc.desc":
         "支持「按应用聚合」与「按进程」双视图，按 CPU、内存、磁盘 I/O 或网络排序，筛选搜索并对非受保护进程执行 SIGTERM / SIGKILL。",
       "f.disk.title": "磁盘分析",
-      "f.new": "v1.0.20 新功能",
+      "f.new": "新功能",
       "f.iphone.title": "iPhone 连接监控",
       "f.iphone.desc":
         "未连接时自动隐藏侧边栏入口；通过 USB 接入 Mac 后立即显示设备信息，配合可选的 libimobiledevice（支持应用内通过 Homebrew 一键安装）可读取电池健康度、循环次数、温度、电压、实时电量与存储空间分布。",
@@ -121,7 +121,7 @@
       "f.proc.desc":
         "Switch between grouped-by-app and flat process views, sort by CPU, memory, disk I/O, or network, search, and send SIGTERM / SIGKILL to unprotected items.",
       "f.disk.title": "Disk Analyzer",
-      "f.new": "New in v1.0.20",
+      "f.new": "New",
       "f.iphone.title": "iPhone USB Monitor",
       "f.iphone.desc":
         "Stays hidden when unplugged and appears automatically when connected via USB. Pair with optional libimobiledevice (one-click Homebrew install in app) to inspect battery health, cycle count, temperature, voltage, live charge, and storage breakdown.",
