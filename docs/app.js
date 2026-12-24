@@ -237,6 +237,10 @@
     currentShot = shot;
     const img = document.getElementById("activeShotImg");
     const cap = document.getElementById("shotCaption");
+    const trigger = document.getElementById("shotTrigger");
+    if (trigger) {
+      trigger.classList.toggle("shot-frame-portrait", shot === "menu-bar");
+    }
     if (img) {
       img.src = shotPath(currentLang, shot);
       img.alt = SHOT_ALT[currentLang][shot] || "MyMacPulse screenshot";

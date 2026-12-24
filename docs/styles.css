@@ -189,6 +189,8 @@ a {
   gap: 7px;
   border: 0;
   border-radius: 10px;
+  font-size: 14px;
+  padding: 9px 16px;
   font-weight: 550;
   cursor: pointer;
   transition: background 140ms ease, transform 80ms ease, opacity 140ms ease;
@@ -542,11 +544,19 @@ a {
   overflow: hidden;
   box-shadow: var(--shadow-lg);
   background: var(--surface);
+  margin: 0 auto;
+  display: block;
+}
+
+.shot-frame-portrait {
+  max-width: 340px;
 }
 
 .shot-frame img {
   width: 100%;
   height: auto;
+  max-height: 700px;
+  object-fit: contain;
   margin: 0 auto;
 }
 
