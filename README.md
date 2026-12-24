@@ -4,6 +4,7 @@ Personal homepage for **Iwan Lebron** (`@iwanlebron`), featuring **MyMacPulse** 
 
 - **Homepage / 个人主页**: <https://iwanlebron.github.io/>
 - **MyMacPulse Product Site / 产品官网**: <https://iwanlebron.github.io/mymacpulse/>
+- **Watchlist Dashboard Product Site / 产品官网**: <https://iwanlebron.github.io/watchlist-dashboard/>
 
 ## Local Preview / 本地预览
 

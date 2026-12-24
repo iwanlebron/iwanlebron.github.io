@@ -18,7 +18,8 @@
       "wd.tagline": "市场情绪、美联储周期与多市场成交额研究看板",
       "wd.desc":
         "面向移动与桌面端的投资研究 PWA：集成美股/加密恐慌贪婪指数、纽约联储利率与加降息周期追踪、A股/港股/美股/加密四大市场成交额历史、12 项宏观指标速查，以及 CRCL / GOOGL / 0700.HK 公开数据看板。",
-      "wd.demo": "打开在线预览",
+      "wd.site": "打开产品官网",
+      "wd.demo": "在线预览",
       "wd.m1": "恐慌贪婪指数",
       "wd.m2": "美联储利率周期",
       "wd.m3": "四大市场成交额",
@@ -52,7 +53,8 @@
       "wd.tagline": "Market sentiment, Fed cycle & multi-market turnover PWA",
       "wd.desc":
         "A mobile-first investment research PWA combining US/Crypto Fear & Greed indices, NY Fed policy cycle tracking, CN/HK/US/Crypto turnover history, a 12-indicator macro guide, and public research dashboards for CRCL, GOOGL, and 0700.HK.",
-      "wd.demo": "Open Live Demo",
+      "wd.site": "Product Website",
+      "wd.demo": "Live Demo",
       "wd.m1": "Sentiment Index",
       "wd.m2": "Fed Rate Cycle",
       "wd.m3": "Market Turnover",
