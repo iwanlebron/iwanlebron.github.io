@@ -14,7 +14,7 @@
     <meta property="og:title" content="MyMacPulse — macOS 菜单栏监控与开发工具管理" />
     <meta
       property="og:description"
-      content="实时监控 CPU/GPU/内存/温度/网速，内置进程监控、磁盘分析、网络测速、Homebrew、Docker 与 AI 用量面板。"
+      content="实时监控 CPU/GPU/内存/温度/网速，内置进程监控、磁盘分析、网络测速、Homebrew、Docker、AI 用量面板与 iPhone 连接监控。"
     />
     <meta
       property="og:image"
@@ -23,7 +23,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <title>MyMacPulse — macOS 菜单栏监控与开发工具管理</title>
     <link rel="icon" type="image/png" href="../favicon.png?v=2" />
-    <link rel="stylesheet" href="./styles.css?v=2" />
+    <link rel="stylesheet" href="./styles.css?v=3" />
   </head>
   <body>
     <header class="navbar">
@@ -81,14 +81,14 @@
             <div class="hero-badge">
               <span class="badge-dot" aria-hidden="true"></span>
               <span data-i18n="hero.badge">macOS · Universal 2 · MIT 开源</span>
-              <span class="badge-version" id="versionBadge">v1.0.18</span>
+              <span class="badge-version" id="versionBadge">v1.0.20</span>
             </div>
 
             <h1 class="hero-title" data-i18n="hero.title">
               轻量原生感<br />Mac 监控与开发工具箱
             </h1>
             <p class="hero-subtitle" data-i18n="hero.subtitle">
-              把实时网速、CPU、内存、GPU 和温度放进顶部菜单栏；打开主窗口即可查看硬件曲线、监控进程、分析磁盘空间、测试网速，并管理 Homebrew、Docker 与 AI 配额用量。
+              把实时网速、CPU、内存、GPU 和温度放进顶部菜单栏；打开主窗口即可查看硬件曲线、监控进程、分析磁盘空间、测试网速，管理 Homebrew、Docker 与 AI 配额用量，并在连接 iPhone 时自动显示电池健康与存储详情。
             </p>
 
             <div class="hero-cta">
@@ -205,7 +205,7 @@
               </p>
             </article>
 
-            <article class="feature-card feature-card-highlight">
+            <article class="feature-card">
               <div class="feature-icon icon-teal" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="22" y1="12" x2="2" y2="12" />
@@ -214,10 +214,7 @@
                   <line x1="10" y1="16" x2="10.01" y2="16" />
                 </svg>
               </div>
-              <div class="feature-head-row">
-                <h3 data-i18n="f.disk.title">磁盘分析</h3>
-                <span class="new-pill" data-i18n="f.new">新功能</span>
-              </div>
+              <h3 data-i18n="f.disk.title">磁盘分析</h3>
               <p data-i18n="f.disk.desc">
                 Rust 并发扫描与多根目录缓存复用，支持横向占比条、面包屑钻取、开发者目录标签（node_modules / target / DerivedData）与安全移入废纸篓。
               </p>
@@ -263,6 +260,29 @@
               <p data-i18n="f.docker.desc">
                 启停 OrbStack / Docker Desktop、容器与 Compose 项目，管理日志、终端、镜像与数据卷；同时查看 Codex 与 Antigravity 的实时配额及 Token 用量排行。
               </p>
+            </article>
+
+            <article class="feature-card feature-card-highlight feature-card-wide">
+              <div class="feature-icon icon-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                  <line x1="12" y1="18" x2="12.01" y2="18" />
+                </svg>
+              </div>
+              <div class="feature-wide-body">
+                <div class="feature-head-row">
+                  <h3 data-i18n="f.iphone.title">iPhone 连接监控</h3>
+                  <span class="new-pill" data-i18n="f.new">v1.0.20 新功能</span>
+                </div>
+                <p data-i18n="f.iphone.desc">
+                  未连接时自动隐藏侧边栏入口；通过 USB 接入 Mac 后立即显示设备信息，配合可选的 libimobiledevice（支持应用内通过 Homebrew 一键安装）可读取电池健康度、循环次数、温度、电压、实时电量与存储空间分布。
+                </p>
+              </div>
+              <div class="feature-wide-tags">
+                <span data-i18n="f.iphone.t1">插线自动显示</span>
+                <span data-i18n="f.iphone.t2">电池健康与循环</span>
+                <span data-i18n="f.iphone.t3">存储空间分布</span>
+              </div>
             </article>
           </div>
         </div>
@@ -398,6 +418,6 @@ bun run tauri dev</code></pre>
       <img id="lightboxImg" src="" alt="" />
     </div>
 
-    <script src="./app.js?v=2"></script>
+    <script src="./app.js?v=3"></script>
   </body>
 </html>

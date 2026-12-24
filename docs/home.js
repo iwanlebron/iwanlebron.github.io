@@ -40,7 +40,7 @@
       "products.sub": "为日常开发与系统运维打造的小而美的开源产品。",
       "mmp.tagline": "macOS 菜单栏监控、磁盘分析与开发工具箱",
       "mmp.desc":
-        "适用于 Apple Silicon 和 Intel Mac：顶部菜单栏实时展示网速、CPU、内存、GPU 和温度；主窗口内置硬件曲线、进程监控、并发磁盘分析（支持多根目录缓存复用与安全移入废纸篓）、网络测速，以及 Homebrew、Docker 与 Codex / Antigravity 用量面板。",
+        "适用于 Apple Silicon 和 Intel Mac：顶部菜单栏实时展示网速、CPU、内存、GPU 和温度；主窗口内置硬件曲线、进程监控、并发磁盘分析、网络测速，以及 Homebrew、Docker、AI 用量面板与 iPhone 连接监控（插线自动显示电池健康、循环次数、温度与存储详情）。",
       "mmp.site": "打开产品官网",
       "mmp.download": "下载 DMG",
       "wd.tagline": "市场情绪、美联储周期与多市场成交额研究看板",
@@ -103,7 +103,7 @@
       "products.sub": "Small, focused open-source tools built for daily engineering work.",
       "mmp.tagline": "macOS menu bar monitor, disk analyzer & dev toolkit",
       "mmp.desc":
-        "For Apple Silicon and Intel Macs: live menu bar network, CPU, memory, GPU, and temperature readouts. Open the main window for hardware charts, process monitoring, parallel disk analysis with cache reuse, speed tests, Homebrew, Docker, and Codex / Antigravity quota tracking.",
+        "For Apple Silicon and Intel Macs: live menu bar network, CPU, memory, GPU, and temperature readouts. Open the main window for hardware charts, process monitoring, parallel disk analysis, speed tests, Homebrew, Docker, AI quota tracking, and an auto-showing iPhone monitor (battery health, cycle count, temperature, and storage).",
       "mmp.site": "Product Website",
       "mmp.download": "Download DMG",
       "wd.tagline": "Market sentiment, Fed cycle & multi-market turnover PWA",

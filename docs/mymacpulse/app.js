@@ -13,7 +13,7 @@
       "hero.badge": "macOS · Universal 2 · MIT 开源",
       "hero.title": "轻量原生感<br />Mac 监控与开发工具箱",
       "hero.subtitle":
-        "把实时网速、CPU、内存、GPU 和温度放进顶部菜单栏；打开主窗口即可查看硬件曲线、监控进程、分析磁盘空间、测试网速，并管理 Homebrew、Docker 与 AI 配额用量。",
+        "把实时网速、CPU、内存、GPU 和温度放进顶部菜单栏；打开主窗口即可查看硬件曲线、监控进程、分析磁盘空间、测试网速，管理 Homebrew、Docker 与 AI 配额用量，并在连接 iPhone 时自动显示电池健康与存储详情。",
       "hero.download": "下载 Universal DMG",
       "hero.github": "查看 GitHub 源码",
       "hero.meta": "支持 Apple Silicon & Intel Mac · Tauri 2 + Rust + React 19 · 自动中英文切换",
@@ -33,7 +33,13 @@
       "f.proc.desc":
         "支持「按应用聚合」与「按进程」双视图，按 CPU、内存、磁盘 I/O 或网络排序，筛选搜索并对非受保护进程执行 SIGTERM / SIGKILL。",
       "f.disk.title": "磁盘分析",
-      "f.new": "新功能",
+      "f.new": "v1.0.20 新功能",
+      "f.iphone.title": "iPhone 连接监控",
+      "f.iphone.desc":
+        "未连接时自动隐藏侧边栏入口；通过 USB 接入 Mac 后立即显示设备信息，配合可选的 libimobiledevice（支持应用内通过 Homebrew 一键安装）可读取电池健康度、循环次数、温度、电压、实时电量与存储空间分布。",
+      "f.iphone.t1": "插线自动显示",
+      "f.iphone.t2": "电池健康与循环",
+      "f.iphone.t3": "存储空间分布",
       "f.disk.desc":
         "Rust 并发扫描与多根目录缓存复用，支持横向占比条、面包屑钻取、开发者目录标签（node_modules / target / DerivedData）与安全移入废纸篓。",
       "f.net.title": "网络监控与测速",
@@ -95,7 +101,7 @@
       "hero.badge": "macOS · Universal 2 · MIT Open Source",
       "hero.title": "Native-Feel<br />Mac Monitor &amp; Dev Toolkit",
       "hero.subtitle":
-        "Keep live network speed, CPU, memory, GPU, and temperature in your menu bar. Open the main window for hardware charts, process monitoring, disk analysis, speed tests, Homebrew, Docker, and AI quotas.",
+        "Keep live network speed, CPU, memory, GPU, and temperature in your menu bar. Open the main window for hardware charts, process monitoring, disk analysis, speed tests, Homebrew, Docker, AI quotas, and an auto-showing iPhone monitor.",
       "hero.download": "Download Universal DMG",
       "hero.github": "View on GitHub",
       "hero.meta": "Apple Silicon & Intel Mac · Tauri 2 + Rust + React 19 · English & Chinese",
@@ -115,7 +121,13 @@
       "f.proc.desc":
         "Switch between grouped-by-app and flat process views, sort by CPU, memory, disk I/O, or network, search, and send SIGTERM / SIGKILL to unprotected items.",
       "f.disk.title": "Disk Analyzer",
-      "f.new": "New",
+      "f.new": "New in v1.0.20",
+      "f.iphone.title": "iPhone USB Monitor",
+      "f.iphone.desc":
+        "Stays hidden when unplugged and appears automatically when connected via USB. Pair with optional libimobiledevice (one-click Homebrew install in app) to inspect battery health, cycle count, temperature, voltage, live charge, and storage breakdown.",
+      "f.iphone.t1": "Auto-show on USB",
+      "f.iphone.t2": "Battery health & cycles",
+      "f.iphone.t3": "Storage breakdown",
       "f.disk.desc":
         "Parallel Rust scanner with multi-root cache reuse, stacked proportion bars, breadcrumb drill-down, developer folder tags (node_modules / target / DerivedData), and safe move-to-Trash.",
       "f.net.title": "Network & Speed Test",
