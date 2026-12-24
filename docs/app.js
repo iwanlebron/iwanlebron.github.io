@@ -1,585 +1,347 @@
-"use strict";
-
-const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
-const RETRY_INTERVAL_MS = 60 * 1000;
-const REQUEST_TIMEOUT_MS = 12 * 1000;
-const CACHE_MAX_AGE_MS = 72 * 60 * 60 * 1000;
-const CACHE_KEY = "global-market-sentiment:v1";
-const GREEDY_FEAR_API = "https://www.greedyfear.com";
-
-const MARKET_ITEMS = [
-  {
-    id: "crypto",
-    title: "加密货币",
-    subtitle: "Alternative.me 恐慌贪婪指数",
-    badge: "₿",
-    type: "sentiment",
-    endpoint: "https://api.alternative.me/fng/?limit=1&format=json",
-    source: "Alternative.me",
-  },
-  {
-    id: "us",
-    title: "美国股票",
-    subtitle: "CNN 恐慌贪婪指数",
-    badge: "US",
-    type: "sentiment",
-    endpoint: `${GREEDY_FEAR_API}/api/us`,
-    source: "CNN / greedyfear.com",
-  },
-  {
-    id: "eu",
-    title: "欧洲股票",
-    subtitle: "Euro Stoxx 50 30 日波动率（反向）",
-    badge: "EU",
-    type: "volatility",
-    endpoint: `${GREEDY_FEAR_API}/api/vix?region=eu`,
-    source: "Yahoo / greedyfear.com",
-  },
-  {
-    id: "in",
-    title: "印度股票",
-    subtitle: "India VIX（反向）",
-    badge: "IN",
-    type: "volatility",
-    endpoint: `${GREEDY_FEAR_API}/api/vix?region=in`,
-    source: "Yahoo / greedyfear.com",
-  },
-  {
-    id: "jp",
-    title: "日本股票",
-    subtitle: "Nikkei 225 30 日波动率（反向）",
-    badge: "JP",
-    type: "volatility",
-    endpoint: `${GREEDY_FEAR_API}/api/vix?region=jp`,
-    source: "Yahoo / greedyfear.com",
-  },
-  {
-    id: "hk",
-    title: "香港 / 中国",
-    subtitle: "恒生波幅指数 VHSI（反向）",
-    badge: "HK",
-    type: "volatility",
-    endpoint: `${GREEDY_FEAR_API}/api/vix?region=hk`,
-    source: "Yahoo / greedyfear.com",
-  },
-  {
-    id: "gold",
-    title: "黄金",
-    subtitle: "CBOE 黄金波动率 GVZ（反向）",
-    badge: "Au",
-    type: "volatility",
-    endpoint: `${GREEDY_FEAR_API}/api/vix?region=gold`,
-    source: "Yahoo / greedyfear.com",
-  },
-  {
-    id: "oil",
-    title: "原油",
-    subtitle: "CBOE 原油波动率 OVX（反向）",
-    badge: "Oil",
-    type: "volatility",
-    endpoint: `${GREEDY_FEAR_API}/api/vix?region=oil`,
-    source: "Yahoo / greedyfear.com",
-  },
-];
-
-const COMPANY_SYMBOLS = ["AAPL", "MSFT", "NVDA", "GOOGL", "AMZN", "META", "TSLA", "TSM"];
-const COMPANY_NAMES = {
-  AAPL: "苹果",
-  MSFT: "微软",
-  NVDA: "英伟达",
-  GOOGL: "谷歌",
-  AMZN: "亚马逊",
-  META: "Meta",
-  TSLA: "特斯拉",
-  TSM: "台积电",
-};
-
-const COMPANY_ITEMS = COMPANY_SYMBOLS.map((symbol) => ({
-  id: `stock-${symbol.toLowerCase()}`,
-  title: symbol,
-  subtitle: `${COMPANY_NAMES[symbol]} · 52 周价格区间位置`,
-  badge: symbol.slice(0, 2),
-  type: "stock",
-  endpoint: `${GREEDY_FEAR_API}/api/stock?symbol=${encodeURIComponent(symbol)}`,
-  source: "Yahoo / greedyfear.com",
-}));
-
-const GROUPS = [
-  { id: "markets", label: "全球市场情绪", note: "GLOBAL MARKETS", items: MARKET_ITEMS },
-  { id: "companies", label: "大型科技公司", note: "MEGA-CAP COMPANIES", items: COMPANY_ITEMS },
-];
-const ALL_ITEMS = GROUPS.flatMap((group) => group.items);
-
-const state = {
-  values: Object.fromEntries(ALL_ITEMS.map((item) => [item.id, null])),
-  isRefreshing: false,
-  lastSuccessAt: "",
-  nextRefreshAt: 0,
-};
-
-let refreshTimer = null;
-let countdownTimer = null;
-let hintTimer = null;
-
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const scoreToNeedleAngle = (score) => 180 + clamp(score, 0, 100) * 1.8;
-
-const toNumber = (value) => {
-  if (value === null || value === undefined || String(value).trim() === "") return null;
-  const number = Number(value);
-  return Number.isFinite(number) ? number : null;
-};
-
-const toScore = (value) => {
-  const number = toNumber(value);
-  return number !== null && number >= 0 && number <= 100 ? Math.round(number) : null;
-};
-
-const toIsoDate = (value) => {
-  if (!value) return "";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : date.toISOString();
-};
-
-const formatDateTime = (value) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("zh-CN", {
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(date);
-};
-
-const sentimentLabel = (score) => {
-  if (score <= 25) return "极度恐慌";
-  if (score <= 45) return "恐慌";
-  if (score <= 54) return "中性";
-  if (score <= 74) return "贪婪";
-  return "极度贪婪";
-};
-
-const stockPositionLabel = (score) => {
-  if (score <= 25) return "接近 52 周低位";
-  if (score <= 45) return "区间偏低";
-  if (score <= 54) return "区间中位";
-  if (score <= 74) return "区间偏高";
-  return "接近 52 周高位";
-};
-
-const toneForScore = (score) => {
-  if (score <= 25) return "extreme-fear";
-  if (score <= 45) return "fear";
-  if (score <= 54) return "neutral";
-  if (score <= 74) return "greed";
-  return "extreme-greed";
-};
-
-const fetchJson = async (url) => {
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-  try {
-    const response = await fetch(url, { cache: "no-store", signal: controller.signal });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const contentType = response.headers.get("content-type") || "";
-    if (!contentType.includes("json")) throw new Error("返回内容不是 JSON");
-    return await response.json();
-  } finally {
-    window.clearTimeout(timeout);
-  }
-};
-
-const normalizeCrypto = (payload) => {
-  const raw = payload?.data?.[0];
-  const score = toScore(raw?.value);
-  if (score === null) throw new Error("加密指数数据无效");
-  const timestamp = toNumber(raw?.timestamp);
-  return {
-    score,
-    label: sentimentLabel(score),
-    detail: "Bitcoin 市场情绪",
-    timestamp: timestamp && timestamp > 0 ? new Date(timestamp * 1000).toISOString() : "",
+(() => {
+  const I18N = {
+    "zh-CN": {
+      title: "MyMacPulse — macOS 菜单栏监控与开发工具管理",
+      description:
+        "MyMacPulse — 适用于 Apple Silicon 和 Intel Mac 的开源菜单栏监控、磁盘分析与开发工具管理应用。",
+      "nav.features": "功能特性",
+      "nav.screenshots": "界面预览",
+      "nav.install": "安装与构建",
+      "nav.notes": "安全与说明",
+      "nav.download": "下载",
+      "hero.badge": "macOS · Universal 2 · MIT 开源",
+      "hero.title": "轻量原生感<br />Mac 监控与开发工具箱",
+      "hero.subtitle":
+        "把实时网速、CPU、内存、GPU 和温度放进顶部菜单栏；打开主窗口即可查看硬件曲线、监控进程、分析磁盘空间、测试网速，并管理 Homebrew、Docker 与 AI 配额用量。",
+      "hero.download": "下载 Universal DMG",
+      "hero.github": "查看 GitHub 源码",
+      "hero.meta": "支持 Apple Silicon & Intel Mac · Tauri 2 + Rust + React 19 · 自动中英文切换",
+      "hl.stack": "低开销桌面架构",
+      "hl.arch": "兼容 arm64 / x86_64",
+      "hl.powerVal": "按需采样",
+      "hl.power": "仅图标隐藏窗口时暂停采集",
+      "hl.lang": "跟随系统并支持随时切换",
+      "features.eyebrow": "核心功能",
+      "features.title": "开发者常用能力，一窗直达",
+      "features.desc":
+        "无需在多个监控与命令行工具之间反复切换，所有核心指标与操作都保留清晰的透明边界。",
+      "f.hw.title": "硬件概览与磁盘测速",
+      "f.hw.desc":
+        "查看 CPU 各核心负载、GPU 占用、内存压力、磁盘空间与实时 I/O，以及机型支持的温度、风扇、电池健康和功耗；内置顺序读写磁盘测速。",
+      "f.proc.title": "进程监控",
+      "f.proc.desc":
+        "支持「按应用聚合」与「按进程」双视图，按 CPU、内存、磁盘 I/O 或网络排序，筛选搜索并对非受保护进程执行 SIGTERM / SIGKILL。",
+      "f.disk.title": "磁盘分析",
+      "f.new": "新功能",
+      "f.disk.desc":
+        "Rust 并发扫描与多根目录缓存复用，支持横向占比条、面包屑钻取、开发者目录标签（node_modules / target / DerivedData）与安全移入废纸篓。",
+      "f.net.title": "网络监控与测速",
+      "f.net.desc":
+        "展示当前网卡的实时上下行流量曲线，并调用 macOS 内置 networkQuality 测量带宽、空闲延迟与响应能力（RPM），保留最近 5 次结果。",
+      "f.brew.title": "Homebrew 管理",
+      "f.brew.desc":
+        "搜索和安装 Formula / Cask，查看和升级过期软件，锁定版本、清理缓存、启停后台服务并实时查看命令输出。",
+      "f.docker.title": "Docker 与 AI 用量",
+      "f.docker.desc":
+        "启停 OrbStack / Docker Desktop、容器与 Compose 项目，管理日志、终端、镜像与数据卷；同时查看 Codex 与 Antigravity 的实时配额及 Token 用量排行。",
+      "shots.eyebrow": "界面预览",
+      "shots.title": "贴近 macOS 原生质感",
+      "shots.desc":
+        "自动适配亮色与暗色外观；切换右上角语言按钮，截图会同步切换对应语言版本。点击图片可放大查看。",
+      "shot.hardware": "硬件概览",
+      "shot.menubar": "菜单栏面板",
+      "shot.network": "网络测速",
+      "shot.homebrew": "Homebrew",
+      "shot.cap.hardware": "CPU 各核心负载、GPU 占用、内存压力与磁盘实时 I/O 曲线一览。",
+      "shot.cap.menu-bar": "点击顶部菜单栏图标，轻量面板展示实时读数、服务状态与 AI 配额。",
+      "shot.cap.network": "实时上下行流量监控与 Apple networkQuality 带宽及响应能力测试。",
+      "shot.cap.homebrew": "已安装 Formula / Cask 列表、更新状态筛选、服务控制与一键升级。",
+      "install.eyebrow": "安装与构建",
+      "install.title": "开箱即用，也可从源码编译",
+      "install.dmg.title": "方式一：下载 Universal 2 安装包",
+      "install.dmg.desc":
+        "从 GitHub Releases 下载同一个 DMG，即可在 Apple Silicon 与 Intel Mac 上运行。已安装 v1.0.5 及以上版本可直接在应用「设置 → 检查更新」内升级。",
+      "install.dmg.btn": "前往 Releases 下载",
+      "install.dmg.tip":
+        "提示：当前版本采用本地临时签名（ad hoc），未经 Apple 公证。首次打开若被 macOS 阻止，请在「系统设置 → 隐私与安全性」中允许，或使用 SHA256SUMS.txt 核对完整性。",
+      "install.src.title": "方式二：从源码运行",
+      "install.src.desc": "需要准备好 Xcode Command Line Tools、Rust 稳定版（含 Cargo）和 Bun。",
+      "install.copy": "复制命令",
+      "install.copied": "已复制",
+      "notes.eyebrow": "安全与说明",
+      "notes.title": "本地优先，操作克制透明",
+      "n1.title": "测速按需触发",
+      "n1.desc":
+        "网络测速仅在点击按钮时产生流量；磁盘测速在系统临时目录写入并读取（上限 1 GB），结束后自动删除。",
+      "n2.title": "磁盘分析安全边界",
+      "n2.desc":
+        "不跟随符号链接、不跨磁盘挂载点，受保护系统路径与主目录根路径禁止删除；清理动作仅移入废纸篓，可随时恢复。",
+      "n3.title": "AI 数据纯本地读取",
+      "n3.desc":
+        "通过本机已登录的 codex 和 agy 查询实时配额，历史 Token 统计以只读方式读取本地会话日志。",
+      "footer.license": "MIT License · 开源免费",
+    },
+    en: {
+      title: "MyMacPulse — macOS Menu Bar Monitor & Developer Toolkit",
+      description:
+        "MyMacPulse — Open-source menu bar hardware monitor, disk analyzer, and developer toolkit for Apple Silicon and Intel Macs.",
+      "nav.features": "Features",
+      "nav.screenshots": "Screenshots",
+      "nav.install": "Install",
+      "nav.notes": "Safety",
+      "nav.download": "Download",
+      "hero.badge": "macOS · Universal 2 · MIT Open Source",
+      "hero.title": "Native-Feel<br />Mac Monitor &amp; Dev Toolkit",
+      "hero.subtitle":
+        "Keep live network speed, CPU, memory, GPU, and temperature in your menu bar. Open the main window for hardware charts, process monitoring, disk analysis, speed tests, Homebrew, Docker, and AI quotas.",
+      "hero.download": "Download Universal DMG",
+      "hero.github": "View on GitHub",
+      "hero.meta": "Apple Silicon & Intel Mac · Tauri 2 + Rust + React 19 · English & Chinese",
+      "hl.stack": "Low-overhead desktop stack",
+      "hl.arch": "arm64 & x86_64 Universal binary",
+      "hl.powerVal": "Adaptive Polling",
+      "hl.power": "Pauses sampling when hidden & icon-only",
+      "hl.lang": "Follows system or switch anytime",
+      "features.eyebrow": "Features",
+      "features.title": "Everyday developer tools in one window",
+      "features.desc":
+        "Stop juggling separate monitors and terminal tabs. Every metric and action stays transparent and safe.",
+      "f.hw.title": "Hardware & Disk Benchmark",
+      "f.hw.desc":
+        "Inspect per-core CPU load, GPU utilization, memory pressure, disk I/O, plus supported temperatures, fan RPM, battery health, wattage, and sequential disk speed tests.",
+      "f.proc.title": "Process Monitor",
+      "f.proc.desc":
+        "Switch between grouped-by-app and flat process views, sort by CPU, memory, disk I/O, or network, search, and send SIGTERM / SIGKILL to unprotected items.",
+      "f.disk.title": "Disk Analyzer",
+      "f.new": "New",
+      "f.disk.desc":
+        "Parallel Rust scanner with multi-root cache reuse, stacked proportion bars, breadcrumb drill-down, developer folder tags (node_modules / target / DerivedData), and safe move-to-Trash.",
+      "f.net.title": "Network & Speed Test",
+      "f.net.desc":
+        "Live upload/download traffic charts with built-in macOS networkQuality testing for bandwidth, idle latency, and responsiveness (RPM), keeping your last 5 runs.",
+      "f.brew.title": "Homebrew Manager",
+      "f.brew.desc":
+        "Search and install formulae or casks, upgrade outdated packages, pin versions, clean caches, toggle background services, and stream live command output.",
+      "f.docker.title": "Docker & AI Usage",
+      "f.docker.desc":
+        "Control OrbStack / Docker Desktop, containers, Compose projects, logs, shells, images, and volumes—plus live Codex and Antigravity quotas and local token analytics.",
+      "shots.eyebrow": "Screenshots",
+      "shots.title": "Crafted to feel at home on macOS",
+      "shots.desc":
+        "Adapts automatically to Light and Dark Mode. Switching the language updates screenshots too. Click any image to zoom.",
+      "shot.hardware": "Hardware",
+      "shot.menubar": "Menu Bar",
+      "shot.network": "Network",
+      "shot.homebrew": "Homebrew",
+      "shot.cap.hardware": "Per-core CPU load, GPU utilization, memory pressure, and live disk I/O charts.",
+      "shot.cap.menu-bar": "Click the menu bar icon for live readouts, service toggles, and AI quotas.",
+      "shot.cap.network": "Live interface throughput charts with Apple networkQuality speed tests.",
+      "shot.cap.homebrew": "Installed formulae and casks, update filtering, services, and one-click upgrades.",
+      "install.eyebrow": "Install",
+      "install.title": "Ready to download or build from source",
+      "install.dmg.title": "Option 1: Universal 2 DMG",
+      "install.dmg.desc":
+        "Download a single DMG from GitHub Releases for both Apple Silicon and Intel Macs. Users on v1.0.5+ can update directly inside Settings → Check for Updates.",
+      "install.dmg.btn": "Open Releases",
+      "install.dmg.tip":
+        "Note: Builds are currently ad-hoc signed without Apple notarization. If macOS blocks first launch, allow it in System Settings → Privacy & Security and verify with SHA256SUMS.txt.",
+      "install.src.title": "Option 2: Run from Source",
+      "install.src.desc": "Requires Xcode Command Line Tools, stable Rust (Cargo), and Bun.",
+      "install.copy": "Copy",
+      "install.copied": "Copied",
+      "notes.eyebrow": "Safety",
+      "notes.title": "Local-first and transparent by design",
+      "n1.title": "On-demand benchmarks",
+      "n1.desc":
+        "Network speed tests only run when you click Start. Disk benchmarks write and read a temporary file (up to 1 GB) and remove it automatically.",
+      "n2.title": "Safe disk analysis",
+      "n2.desc":
+        "Skips symlinks and other filesystem mounts, protects system and home root folders, and only moves selected items to Finder Trash.",
+      "n3.title": "Read-only local AI stats",
+      "n3.desc":
+        "Queries live quotas through your signed-in codex and agy CLIs and reads local session logs in read-only mode.",
+      "footer.license": "MIT License · Open Source",
+    },
   };
-};
 
-const normalizeSentiment = (payload) => {
-  const score = toScore(payload?.score);
-  if (score === null) throw new Error("情绪指数数据无效");
-  const previous = toNumber(payload?.previous?.close);
-  return {
-    score,
-    label: sentimentLabel(score),
-    detail: previous === null ? "CNN 综合市场情绪" : `前一交易日 ${Math.round(previous)}`,
-    timestamp: toIsoDate(payload?.timestamp),
+  const SHOT_ALT = {
+    "zh-CN": {
+      hardware: "MyMacPulse 硬件概览界面",
+      "menu-bar": "MyMacPulse 顶部菜单栏面板",
+      network: "MyMacPulse 网络监控与测速界面",
+      homebrew: "MyMacPulse Homebrew 管理界面",
+    },
+    en: {
+      hardware: "MyMacPulse hardware overview screen",
+      "menu-bar": "MyMacPulse menu bar popover",
+      network: "MyMacPulse network monitor and speed test screen",
+      homebrew: "MyMacPulse Homebrew manager screen",
+    },
   };
-};
 
-const normalizeVolatility = (payload) => {
-  if (payload?.source === "mock") throw new Error("拒绝展示模拟数据");
-  const score = toScore(payload?.score);
-  const value = toNumber(payload?.value);
-  if (score === null || value === null) throw new Error("波动率数据无效");
-  return {
-    score,
-    label: sentimentLabel(score),
-    detail: `原始波动率 ${value.toFixed(2)}`,
-    timestamp: toIsoDate(payload?.timestamp),
-  };
-};
+  const STORAGE_KEY = "mmp-lang";
+  let currentLang = detectLang();
+  let currentShot = "hardware";
 
-const normalizeStock = (payload) => {
-  const score = toScore(payload?.score);
-  const price = toNumber(payload?.price);
-  const change = toNumber(payload?.changePercent);
-  const low = toNumber(payload?.low52);
-  const high = toNumber(payload?.high52);
-  if (score === null || price === null) throw new Error("公司价格数据无效");
-  const changeText = change === null ? "" : ` · ${change >= 0 ? "+" : ""}${change.toFixed(2)}%`;
-  const rangeText = low === null || high === null ? "" : `$${low.toFixed(0)}–$${high.toFixed(0)}`;
-  return {
-    score,
-    label: stockPositionLabel(score),
-    detail: `$${price.toLocaleString("en-US", { maximumFractionDigits: 2 })}${changeText}`,
-    secondaryDetail: rangeText ? `52 周区间 ${rangeText}` : "52 周价格区间",
-    timestamp: toIsoDate(payload?.timestamp),
-  };
-};
-
-const fetchItem = async (item) => {
-  const payload = await fetchJson(item.endpoint);
-  let normalized;
-  if (item.id === "crypto") normalized = normalizeCrypto(payload);
-  else if (item.type === "sentiment") normalized = normalizeSentiment(payload);
-  else if (item.type === "volatility") normalized = normalizeVolatility(payload);
-  else normalized = normalizeStock(payload);
-  return {
-    ...normalized,
-    tone: toneForScore(normalized.score),
-    fetchedAt: new Date().toISOString(),
-    status: "fresh",
-  };
-};
-
-const readCache = () => {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
-};
-
-const validCachedValue = (value) => {
-  if (toScore(value?.score) === null) return false;
-  const fetchedAt = new Date(value?.fetchedAt).getTime();
-  const age = Date.now() - fetchedAt;
-  return Number.isFinite(fetchedAt) && age >= 0 && age <= CACHE_MAX_AGE_MS;
-};
-
-const writeCache = () => {
-  const values = Object.fromEntries(
-    Object.entries(state.values).filter(([, value]) => value && Number.isFinite(value.score)),
-  );
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(values));
-  } catch {
-    // 页面仍可在无本地存储权限时正常使用。
-  }
-};
-
-const createCard = (item) => {
-  const card = document.createElement("article");
-  card.className = "sentimentCard is-loading";
-  card.dataset.item = item.id;
-  card.setAttribute("aria-labelledby", `title-${item.id}`);
-  card.innerHTML = `
-    <div class="cardHeader">
-      <div class="cardIdentity">
-        <span class="cardBadge" aria-hidden="true"></span>
-        <div>
-          <h3 id="title-${item.id}"></h3>
-          <p class="cardSubtitle"></p>
-        </div>
-      </div>
-      <span class="freshness">加载中</span>
-    </div>
-    <div class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuetext="正在加载">
-      <div class="gaugeRing" aria-hidden="true"></div>
-      <div class="gaugeCutout" aria-hidden="true"></div>
-      <div class="gaugeNeedle" aria-hidden="true"><span></span></div>
-      <span class="gaugeMin" aria-hidden="true">0</span>
-      <span class="gaugeMax" aria-hidden="true">100</span>
-      <div class="gaugeReading">
-        <strong class="score">—</strong>
-        <span class="scoreUnit"></span>
-      </div>
-    </div>
-    <div class="cardResult">
-      <strong class="classification">等待数据</strong>
-      <p class="detail">正在连接数据源</p>
-      <p class="secondaryDetail"></p>
-    </div>
-    <div class="cardFooter">
-      <span class="source"></span>
-      <time class="dataTime">—</time>
-    </div>
-  `;
-  card.querySelector(".cardBadge").textContent = item.badge;
-  card.querySelector("h3").textContent = item.title;
-  card.querySelector(".cardSubtitle").textContent = item.subtitle;
-  card.querySelector(".scoreUnit").textContent = item.type === "stock" ? "区间分" : "情绪分";
-  card.querySelector(".source").textContent = item.source;
-  return card;
-};
-
-const createSections = () => {
-  const sections = document.getElementById("sections");
-  const fragment = document.createDocumentFragment();
-  GROUPS.forEach((group) => {
-    const section = document.createElement("section");
-    section.className = "dashboardSection";
-    section.setAttribute("aria-labelledby", `group-${group.id}`);
-    section.innerHTML = `
-      <div class="sectionHeading">
-        <div>
-          <p class="sectionLabel"></p>
-          <h2 id="group-${group.id}"></h2>
-        </div>
-        <p class="sectionCount"></p>
-      </div>
-      <div class="cardGrid"></div>
-    `;
-    section.querySelector(".sectionLabel").textContent = group.note;
-    section.querySelector("h2").textContent = group.label;
-    section.querySelector(".sectionCount").textContent = `${group.items.length} 项指标`;
-    const grid = section.querySelector(".cardGrid");
-    group.items.forEach((item) => grid.appendChild(createCard(item)));
-    fragment.appendChild(section);
-  });
-  sections.replaceChildren(fragment);
-};
-
-const updateCard = (item) => {
-  const value = state.values[item.id];
-  const card = document.querySelector(`[data-item="${item.id}"]`);
-  if (!card) return;
-  const hasValue = Number.isFinite(value?.score);
-  const status = value?.status || "loading";
-  card.className = `sentimentCard tone-${value?.tone || "neutral"} is-${status}`;
-
-  const statusLabels = {
-    loading: "加载中",
-    refreshing: "更新中",
-    fresh: "实时",
-    stale: "缓存",
-    error: "不可用",
-  };
-  card.querySelector(".freshness").textContent = statusLabels[status] || "加载中";
-
-  const gauge = card.querySelector(".gauge");
-  const score = hasValue ? clamp(value.score, 0, 100) : 50;
-  card.style.setProperty("--score", String(score));
-  card.style.setProperty("--needle-angle", `${scoreToNeedleAngle(score)}deg`);
-  card.querySelector(".score").textContent = hasValue ? String(score) : "—";
-  card.querySelector(".classification").textContent = hasValue
-    ? value.label
-    : status === "error"
-      ? "暂时无法获取"
-      : "等待数据";
-  card.querySelector(".detail").textContent = hasValue ? value.detail : "数据源暂时无响应";
-  card.querySelector(".secondaryDetail").textContent = hasValue
-    ? value.secondaryDetail || "0–100 情绪刻度"
-    : "稍后将自动重试";
-
-  if (hasValue) {
-    gauge.setAttribute("aria-valuenow", String(score));
-    gauge.setAttribute("aria-valuetext", `${score}，${value.label}`);
-  } else {
-    gauge.removeAttribute("aria-valuenow");
-    gauge.setAttribute("aria-valuetext", status === "error" ? "数据不可用" : "正在加载");
+  function detectLang() {
+    const param = new URLSearchParams(window.location.search).get("lang");
+    if (param === "en" || param === "zh-CN") return param;
+    if (param === "zh") return "zh-CN";
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "en" || saved === "zh-CN") return saved;
+    return navigator.language && navigator.language.toLowerCase().startsWith("zh")
+      ? "zh-CN"
+      : "en";
   }
 
-  const dataTime = card.querySelector(".dataTime");
-  if (value?.timestamp) {
-    dataTime.textContent = formatDateTime(value.timestamp);
-    dataTime.dateTime = value.timestamp;
-  } else {
-    dataTime.textContent = "—";
-    dataTime.removeAttribute("datetime");
-  }
-};
-
-const renderAllCards = () => ALL_ITEMS.forEach(updateCard);
-
-const showHint = (message, kind = "info", autoHide = false) => {
-  const hint = document.getElementById("hint");
-  window.clearTimeout(hintTimer);
-  hint.textContent = message;
-  hint.dataset.kind = kind;
-  hint.hidden = false;
-  if (autoHide) {
-    hintTimer = window.setTimeout(() => {
-      hint.hidden = true;
-    }, 5000);
-  }
-};
-
-const hideHint = () => {
-  const hint = document.getElementById("hint");
-  if (hint) hint.hidden = true;
-};
-
-const renderHeader = () => {
-  const updatedAt = document.getElementById("updatedAt");
-  const nextRefresh = document.getElementById("nextRefresh");
-  const refreshButton = document.getElementById("refreshButton");
-  updatedAt.textContent = state.lastSuccessAt
-    ? `最近更新 ${formatDateTime(state.lastSuccessAt)}`
-    : "尚未成功获取数据";
-
-  if (!navigator.onLine) {
-    nextRefresh.textContent = "当前离线，已暂停请求";
-  } else if (state.isRefreshing) {
-    nextRefresh.textContent = "正在同步全球市场数据";
-  } else if (state.nextRefreshAt) {
-    const seconds = Math.max(0, Math.ceil((state.nextRefreshAt - Date.now()) / 1000));
-    nextRefresh.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} 后自动刷新`;
-  } else {
-    nextRefresh.textContent = "每 5 分钟自动刷新";
+  function shotPath(lang, shot) {
+    return `./assets/screenshots/${lang}/${shot}.png`;
   }
 
-  refreshButton.disabled = state.isRefreshing;
-  refreshButton.classList.toggle("isRefreshing", state.isRefreshing);
-};
+  function applyLang(lang) {
+    currentLang = lang;
+    localStorage.setItem(STORAGE_KEY, lang);
+    document.documentElement.lang = lang;
 
-const scheduleRefresh = (delay = REFRESH_INTERVAL_MS) => {
-  window.clearTimeout(refreshTimer);
-  state.nextRefreshAt = Date.now() + delay;
-  refreshTimer = window.setTimeout(() => refreshData(), delay);
-  renderHeader();
-};
+    const dict = I18N[lang];
+    document.title = dict.title;
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) descMeta.setAttribute("content", dict.description);
 
-const refreshData = async ({ manual = false } = {}) => {
-  if (state.isRefreshing) return;
-  if (!navigator.onLine) {
-    showHint("当前处于离线状态，正在展示本地缓存。联网后会自动更新。", "warning");
-    renderHeader();
-    return;
-  }
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (key && dict[key]) {
+        el.innerHTML = dict[key];
+      }
+    });
 
-  state.isRefreshing = true;
-  window.clearTimeout(refreshTimer);
-  state.nextRefreshAt = 0;
-  ALL_ITEMS.forEach((item) => {
-    const current = state.values[item.id];
-    if (current) state.values[item.id] = { ...current, status: "refreshing" };
-  });
-  renderAllCards();
-  renderHeader();
-  showHint(manual ? "正在手动刷新全部指标…" : "正在同步全球市场数据…", "loading");
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+    });
 
-  const cache = readCache();
-  const results = await Promise.allSettled(ALL_ITEMS.map((item) => fetchItem(item)));
-  let successCount = 0;
-  let cacheCount = 0;
-
-  results.forEach((result, index) => {
-    const item = ALL_ITEMS[index];
-    if (result.status === "fulfilled") {
-      state.values[item.id] = result.value;
-      successCount += 1;
-      return;
+    const heroHw = document.getElementById("heroHardwareImg");
+    const heroPop = document.getElementById("heroPopoverImg");
+    if (heroHw) {
+      heroHw.src = shotPath(lang, "hardware");
+      heroHw.alt = SHOT_ALT[lang].hardware;
     }
-    if (validCachedValue(cache[item.id])) {
-      state.values[item.id] = { ...cache[item.id], status: "stale" };
-      cacheCount += 1;
-      return;
+    if (heroPop) {
+      heroPop.src = shotPath(lang, "menu-bar");
+      heroPop.alt = SHOT_ALT[lang]["menu-bar"];
     }
-    state.values[item.id] = {
-      score: null,
-      label: "暂时无法获取",
-      detail: "数据源暂时无响应",
-      timestamp: "",
-      fetchedAt: "",
-      tone: "neutral",
-      status: "error",
-    };
-  });
 
-  state.isRefreshing = false;
-  if (successCount > 0) {
-    state.lastSuccessAt = new Date().toISOString();
-    writeCache();
+    updateShot(currentShot);
   }
-  renderAllCards();
-  renderHeader();
-  document.getElementById("sections").setAttribute("aria-busy", "false");
 
-  if (successCount === ALL_ITEMS.length) {
-    showHint(`已更新全部 ${successCount} 项指标。`, "success", true);
-    scheduleRefresh();
-  } else if (successCount > 0) {
-    const failedCount = ALL_ITEMS.length - successCount - cacheCount;
-    showHint(
-      `已更新 ${successCount} 项；${cacheCount ? `${cacheCount} 项使用缓存；` : ""}${failedCount ? `${failedCount} 项暂不可用。` : ""}`,
-      "warning",
-    );
-    scheduleRefresh(RETRY_INTERVAL_MS);
-  } else {
-    showHint(
-      cacheCount > 0 ? `实时数据暂不可用，正在展示 ${cacheCount} 项缓存。` : "数据源暂时不可用，将在 1 分钟后重试。",
-      "error",
-    );
-    scheduleRefresh(RETRY_INTERVAL_MS);
+  function updateShot(shot) {
+    currentShot = shot;
+    const img = document.getElementById("activeShotImg");
+    const cap = document.getElementById("shotCaption");
+    if (img) {
+      img.src = shotPath(currentLang, shot);
+      img.alt = SHOT_ALT[currentLang][shot] || "MyMacPulse screenshot";
+    }
+    if (cap) {
+      cap.setAttribute("data-i18n", `shot.cap.${shot}`);
+      cap.textContent = I18N[currentLang][`shot.cap.${shot}`] || "";
+    }
+    document.querySelectorAll(".tab").forEach((tab) => {
+      const active = tab.getAttribute("data-shot") === shot;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
   }
-};
 
-const loadCacheImmediately = () => {
-  const cache = readCache();
-  let cacheCount = 0;
-  ALL_ITEMS.forEach((item) => {
-    if (!validCachedValue(cache[item.id])) return;
-    state.values[item.id] = { ...cache[item.id], status: "stale" };
-    cacheCount += 1;
-  });
-  if (cacheCount > 0) renderAllCards();
-};
+  function openLightbox(shot) {
+    const box = document.getElementById("lightbox");
+    const img = document.getElementById("lightboxImg");
+    if (!box || !img) return;
+    img.src = shotPath(currentLang, shot);
+    img.alt = SHOT_ALT[currentLang][shot] || "MyMacPulse screenshot";
+    box.hidden = false;
+  }
 
-const initialize = () => {
-  createSections();
-  loadCacheImmediately();
-  renderAllCards();
-  renderHeader();
+  function closeLightbox() {
+    const box = document.getElementById("lightbox");
+    if (box) box.hidden = true;
+  }
 
-  document.getElementById("refreshButton").addEventListener("click", () => refreshData({ manual: true }));
-  window.addEventListener("online", () => {
-    hideHint();
-    refreshData();
-  });
-  window.addEventListener("offline", () => {
-    window.clearTimeout(refreshTimer);
-    state.nextRefreshAt = 0;
-    showHint("网络已断开，当前数据不会继续刷新。", "warning");
-    renderHeader();
-  });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      window.clearTimeout(refreshTimer);
-      return;
-    }
-    const elapsed = Date.now() - new Date(state.lastSuccessAt).getTime();
-    if (!state.lastSuccessAt || elapsed >= REFRESH_INTERVAL_MS) {
-      refreshData();
-    } else {
-      scheduleRefresh(REFRESH_INTERVAL_MS - elapsed);
-    }
+  // Bind language buttons
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const lang = btn.getAttribute("data-lang");
+      if (lang === "zh-CN" || lang === "en") applyLang(lang);
+    });
   });
 
-  countdownTimer = window.setInterval(renderHeader, 1000);
-  window.addEventListener("pagehide", () => window.clearInterval(countdownTimer), { once: true });
-  refreshData();
-};
+  // Bind screenshot tabs
+  document.querySelectorAll(".tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const shot = tab.getAttribute("data-shot");
+      if (shot) updateShot(shot);
+    });
+  });
 
-initialize();
+  // Bind zoom triggers
+  document.querySelectorAll("[data-preview]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const shot = el.getAttribute("data-preview");
+      if (shot) openLightbox(shot);
+    });
+  });
+  const shotTrigger = document.getElementById("shotTrigger");
+  if (shotTrigger) {
+    shotTrigger.addEventListener("click", () => openLightbox(currentShot));
+  }
+
+  const lightbox = document.getElementById("lightbox");
+  const lightboxClose = document.getElementById("lightboxClose");
+  if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
+  if (lightbox) {
+    lightbox.addEventListener("click", (ev) => {
+      if (ev.target === lightbox) closeLightbox();
+    });
+  }
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") closeLightbox();
+  });
+
+  // Copy install command
+  const copyBtn = document.getElementById("copyCmdBtn");
+  const cmdEl = document.getElementById("installCmd");
+  if (copyBtn && cmdEl) {
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(cmdEl.textContent || "");
+        copyBtn.textContent = I18N[currentLang]["install.copied"];
+        window.setTimeout(() => {
+          copyBtn.textContent = I18N[currentLang]["install.copy"];
+        }, 1600);
+      } catch {
+        // Ignore clipboard errors in restricted contexts
+      }
+    });
+  }
+
+  // Silently fetch latest release tag and DMG link from GitHub API
+  fetch("https://api.github.com/repos/iwanlebron/my-mac-pulse/releases/latest")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((release) => {
+      if (!release || !release.tag_name) return;
+      const badge = document.getElementById("versionBadge");
+      if (badge) badge.textContent = release.tag_name;
+      const dmg = Array.isArray(release.assets)
+        ? release.assets.find((a) => typeof a.name === "string" && a.name.endsWith(".dmg"))
+        : null;
+      const url = dmg && dmg.browser_download_url ? dmg.browser_download_url : release.html_url;
+      if (url) {
+        const heroBtn = document.getElementById("heroDownloadBtn");
+        const navBtn = document.getElementById("navDownloadBtn");
+        if (heroBtn) heroBtn.href = url;
+        if (navBtn) navBtn.href = url;
+      }
+    })
+    .catch(() => {});
+
+  applyLang(currentLang);
+})();
