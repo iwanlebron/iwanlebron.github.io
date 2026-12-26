@@ -55,6 +55,8 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -62,7 +64,13 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+section[id] {
+  scroll-margin-top: 68px;
 }
 
 img {
@@ -276,6 +284,8 @@ a {
 
 /* Code snippet card */
 .code-card {
+  min-width: 0;
+  max-width: 100%;
   background: var(--code-bg);
   border: 1px solid var(--code-border);
   border-radius: var(--radius);
@@ -842,9 +852,13 @@ a {
 
 /* Responsive */
 @media (max-width: 900px) {
+  .nav-links {
+    display: none;
+  }
   .hero-grid,
   .product-card {
     grid-template-columns: 1fr;
+    gap: 28px;
   }
   .repo-grid,
   .stack-grid {
@@ -855,15 +869,151 @@ a {
 @media (max-width: 640px) {
   .container {
     width: calc(100% - 28px);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
-  .nav-links {
-    display: none;
+  .nav-inner {
+    height: 54px;
+    gap: 10px;
+  }
+  .brand {
+    font-size: 14px;
+    min-width: 0;
+  }
+  .nav-right {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .lang-btn {
+    padding: 4px 8px;
+  }
+  .icon-link {
+    width: 34px;
+    height: 34px;
   }
   .hero {
-    padding: 44px 0 36px;
+    padding: 36px 0 32px;
+  }
+  .identity {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+  }
+  .identity h1 {
+    font-size: 26px;
+  }
+  .bio {
+    font-size: 12.5px;
+    padding: 9px 12px;
+    word-break: break-word;
+  }
+  .intro {
+    font-size: 14.5px;
+    margin-bottom: 20px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .actions .btn {
+    flex: 1 1 calc(50% - 4px);
+    min-height: 40px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .code-card pre {
+    padding: 14px;
+    font-size: 11.8px;
+    line-height: 1.58;
+  }
+  .stats-strip {
+    margin-top: 24px;
+    padding: 14px 12px;
+    gap: 12px 8px;
+  }
+  .stat-item strong {
+    font-size: 16px;
+  }
+  .section {
+    padding: 42px 0;
+  }
+  .section-head {
+    margin-bottom: 20px;
+  }
+  .head-row {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .section-title {
+    font-size: 20px;
+  }
+  .product-card {
+    padding: 18px;
+    gap: 18px;
+    border-radius: 14px;
+  }
+  .product-name-row h3 {
+    font-size: 18px;
+  }
+  .wd-preview {
+    padding: 14px;
+    gap: 10px;
+  }
+  .wd-mock-top {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .wd-mock-tile {
+    padding: 10px;
+  }
+  .filter-bar {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .filter-btn {
+    flex-shrink: 0;
+    padding: 6px 12px;
   }
   .repo-grid,
   .stack-grid {
     grid-template-columns: 1fr;
+  }
+  .repo-card,
+  .focus-card,
+  .stack-card {
+    padding: 16px;
+  }
+  .timeline-item {
+    padding: 14px 16px;
+  }
+  .contact-card {
+    padding: 20px 18px;
+    gap: 16px;
+  }
+  .contact-card .actions {
+    width: 100%;
+  }
+  .footer {
+    padding: 24px 0 calc(24px + env(safe-area-inset-bottom));
+  }
+  .footer-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+  .footer-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
   }
 }
